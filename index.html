@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=640, initial-scale=1">
+<title>三坊七巷｜04846互动媒体设计H5</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#111;color:#1f1a17;
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;}
+  #viewport{
+    min-height:100vh;display:flex;justify-content:center;align-items:flex-start;
+    padding:20px 0;overflow:auto;
+    background:radial-gradient(circle at top,#3a2a22,#0f0d0c 70%);
+  }
+  #stage{
+    width:640px;height:1040px;position:relative;overflow:hidden;
+    background:#f7f1e6;box-shadow:0 20px 60px rgba(0,0,0,.55);
+    transform-origin:top center;
+  }
+  .page{
+    position:absolute;inset:0;padding:44px 42px 88px;
+    opacity:0;transform:translateX(28px);
+    transition:opacity .45s ease, transform .45s ease;
+    pointer-events:none;background:#f7f1e6;
+  }
+  .page.active{opacity:1;transform:translateX(0);pointer-events:auto;}
+  .page-no{
+    position:absolute;top:24px;right:36px;z-index:25;
+    font-size:12px;letter-spacing:1px;color:#8a6a4a;
+  }
+  .kicker{
+    font-size:12px;letter-spacing:3px;color:#b23a2b;
+    font-weight:700;margin-bottom:8px;
+  }
+  h1{
+    font-size:72px;line-height:1;letter-spacing:8px;
+    margin:18px 0 8px;color:#1f1a17;
+  }
+  h2{
+    font-size:36px;line-height:1.2;margin:8px 0 16px;
+    color:#1f1a17;letter-spacing:1px;
+  }
+  .sub{font-size:20px;letter-spacing:2px;color:#5b463b;margin:0;}
+  .lead{font-size:16px;line-height:1.85;color:#3b312b;margin:0 0 18px;}
+  .tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;}
+  .tag{
+    font-size:12px;padding:7px 12px;border-radius:999px;
+    background:rgba(178,58,43,.10);color:#8d2b20;
+    border:1px solid rgba(178,58,43,.25);
+  }
+  .cover-art{
+    position:absolute;left:0;right:0;bottom:80px;height:500px;
+    pointer-events:none;
+  }
+  .cover-art svg{width:100%;height:100%;display:block;}
+  .enter{
+    position:absolute;left:42px;bottom:112px;z-index:5;
+    background:#b23a2b;color:#fff;border:0;border-radius:999px;
+    padding:14px 26px;font-size:16px;letter-spacing:2px;
+    cursor:pointer;font-family:inherit;
+    box-shadow:0 8px 22px rgba(178,58,43,.35);
+  }
+  .two-col{
+    display:grid;grid-template-columns:1.05fr .95fr;
+    gap:18px;align-items:stretch;
+  }
+  .media{
+    border-radius:18px;overflow:hidden;background:#eadcc6;
+    border:1px solid rgba(31,26,23,.12);min-height:220px;
+  }
+  .media svg{width:100%;height:100%;display:block;}
+  .card{
+    background:rgba(255,255,255,.55);border:1px solid rgba(31,26,23,.12);
+    border-radius:14px;padding:16px;
+    box-shadow:0 6px 18px rgba(31,26,23,.06);
+  }
+  .info-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;
+  }
+  .info-grid .card h3{font-size:16px;margin:0 0 6px;color:#7d2a20;}
+  .info-grid .card p{font-size:13px;line-height:1.65;margin:0;color:#3b312b;}
+  .spot-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;
+  }
+  .spot-card{
+    background:rgba(255,255,255,.58);border:1px solid rgba(31,26,23,.12);
+    border-radius:16px;padding:10px;
+    box-shadow:0 6px 18px rgba(31,26,23,.05);
+  }
+  .spot-card .pic{
+    height:150px;border-radius:12px;overflow:hidden;background:#eadcc6;
+  }
+  .spot-card .pic svg{width:100%;height:100%;display:block;}
+  .spot-card h3{font-size:17px;margin:10px 0 4px;color:#1f1a17;}
+  .spot-card p{font-size:12.5px;line-height:1.55;margin:0;color:#4a3d35;}
+  .transport-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;
+  }
+  .timeline{list-style:none;padding:0;margin:14px 0 0;}
+  .timeline li{
+    position:relative;padding-left:26px;margin:0 0 12px;
+    font-size:13.5px;line-height:1.55;color:#3b312b;
+  }
+  .timeline li::before{
+    content:"";position:absolute;left:0;top:6px;width:10px;height:10px;
+    border-radius:50%;background:#b23a2b;
+    box-shadow:0 0 0 4px rgba(178,58,43,.12);
+  }
+  .timeline li::after{
+    content:"";position:absolute;left:4px;top:20px;width:2px;height:26px;
+    background:rgba(178,58,43,.25);
+  }
+  .timeline li:last-child::after{display:none;}
+  .small{font-size:12px;line-height:1.7;color:#6b5d54;}
+  .source{
+    font-size:10.5px;line-height:1.55;color:#7a6b61;
+    margin-top:16px;border-top:1px dashed rgba(31,26,23,.25);
+    padding-top:10px;
+  }
+  .nav{
+    position:absolute;left:0;right:0;bottom:0;height:70px;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 28px;
+    background:linear-gradient(to top,rgba(247,241,230,1),rgba(247,241,230,.86),transparent);
+  }
+  .btn{
+    border:1px solid rgba(31,26,23,.25);background:rgba(255,255,255,.55);
+    color:#1f1a17;border-radius:999px;padding:8px 14px;
+    font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .dots{display:flex;gap:8px;}
+  .dot{
+    width:9px;height:9px;border-radius:50%;border:0;padding:0;
+    background:rgba(31,26,23,.22);cursor:pointer;
+  }
+  .dot.active{background:#b23a2b;transform:scale(1.35);}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- 第1页：封面 -->
+    <section class="page active cover">
+      <div class="kicker">福州 · 历史文化街区</div>
+      <h1>三坊七巷</h1>
+      <p class="sub">一座坊巷，半部中国近代史</p>
+      <div class="tag-row">
+        <span class="tag">中国城市里坊制度活化石</span>
+        <span class="tag">明清建筑博物馆</span>
+        <span class="tag">国家5A级旅游景区</span>
+      </div>
+      <button class="enter" data-go="1">点击进入 <span>→</span></button>
+      <div class="cover-art" aria-hidden="true">
+        <svg viewBox="0 0 640 500" preserveAspectRatio="xMidYMax slice">
+          <rect width="640" height="500" fill="#e9dcc6"/>
+          <circle cx="520" cy="90" r="58" fill="#d9a15a" opacity=".55"/>
+          <path d="M0 390 Q80 350 160 390 T320 390 T480 390 T640 390 V500 H0Z" fill="#2a211c"/>
+          <g fill="#f6eddf" stroke="#2a211c" stroke-width="4" stroke-linejoin="round">
+            <path d="M70 390 V300 Q120 255 170 300 V390Z"/>
+            <path d="M190 390 V270 Q245 225 300 270 V390Z"/>
+            <path d="M320 390 V290 Q370 250 420 290 V390Z"/>
+            <path d="M440 390 V260 Q495 215 550 260 V390Z"/>
+          </g>
+          <g fill="none" stroke="#b23a2b" stroke-width="10" stroke-linecap="round">
+            <path d="M48 302 Q120 245 192 302"/>
+            <path d="M168 272 Q245 215 322 272"/>
+            <path d="M298 292 Q370 242 442 292"/>
+            <path d="M418 262 Q495 205 572 262"/>
+          </g>
+          <g fill="#b23a2b">
+            <circle cx="120" cy="330" r="10"/>
+            <circle cx="245" cy="305" r="10"/>
+            <circle cx="370" cy="322" r="10"/>
+            <circle cx="495" cy="298" r="10"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 第2页：背景与历史文化 -->
+    <section class="page">
+      <div class="kicker">01 / 背景与历史文化</div>
+      <h2>一巷一故事，一坊一春秋</h2>
+      <p class="lead">
+        三坊七巷位于福州市鼓楼区，始于晋唐，成于宋元，盛于明清。街区保存了唐宋以来形成的坊巷格局，
+        以南后街为中轴，西侧三坊、东侧七巷，被誉为“中国城市里坊制度活化石”和“明清建筑博物馆”。
+      </p>
+      <div class="two-col">
+        <div class="media">
+          <svg viewBox="0 0 300 230" aria-label="古厝与坊巷插画">
+            <rect width="300" height="230" fill="#eadcc6"/>
+            <rect y="170" width="300" height="60" fill="#d6c3a5"/>
+            <g stroke="#2a211c" stroke-width="4" fill="#f6eddf">
+              <rect x="35" y="95" width="90" height="95"/>
+              <rect x="125" y="70" width="110" height="120"/>
+            </g>
+            <path d="M20 100 Q80 55 140 100" fill="none" stroke="#b23a2b" stroke-width="10"/>
+            <path d="M110 78 Q180 38 250 78" fill="none" stroke="#b23a2b" stroke-width="10"/>
+            <rect x="70" y="125" width="24" height="65" fill="#7d2a20"/>
+            <rect x="160" y="105" width="34" height="85" fill="#7d2a20"/>
+            <circle cx="145" cy="130" r="9" fill="#b23a2b"/>
+          </svg>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;color:#7d2a20;font-size:18px;">文化名片</h3>
+          <p class="small">
+            这里不仅是建筑群，更是福州城市记忆的容器。林则徐、严复、冰心、林觉民等名人与此地渊源深厚；
+            坊巷中的马鞍墙、木雕门罩、天井院落，共同构成闽都文化的生活现场。
+          </p>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="card"><h3>坊巷格局</h3><p>三坊七巷以南后街为轴，保留“坊—巷—院”传统肌理。</p></div>
+        <div class="card"><h3>名人故居</h3><p>林觉民·冰心故居、严复故居等，串联近代史记忆。</p></div>
+        <div class="card"><h3>建筑特色</h3><p>马鞍墙起伏有致，白墙黛瓦与朱红灯笼形成鲜明对比。</p></div>
+        <div class="card"><h3>保护传承</h3><p>历史街区与现代商业共生，是福州文化旅游名片。</p></div>
+      </div>
+    </section>
+
+    <!-- 第3页：景点特色 -->
+    <section class="page">
+      <div class="kicker">02 / 景点特色</div>
+      <h2>走进坊巷，遇见四张名片</h2>
+      <p class="lead">用四幅原创矢量插画，快速浏览三坊七巷的街、树、墙、台。</p>
+      <div class="spot-grid">
+        <div class="spot-card">
+          <div class="pic">
+            <svg viewBox="0 0 260 150" aria-label="爱心树插画">
+              <rect width="260" height="150" fill="#dfe6d8"/>
+              <path d="M130 135 V80" stroke="#6b4a32" stroke-width="10"/>
+              <path d="M130 90 C90 55 55 95 82 112 C100 124 118 112 130 100 C142 112 160 124 178 112 C205 95 170 55 130 90Z" fill="#4f7a4a"/>
+            </svg>
+          </div>
+          <h3>爱心树</h3>
+          <p>南后街人气打卡点，树冠自然成心形，适合情侣与游客合影。</p>
+        </div>
+        <div class="spot-card">
+          <div class="pic">
+            <svg viewBox="0 0 260 150" aria-label="南后街插画">
+              <rect width="260" height="150" fill="#eadcc6"/>
+              <path d="M0 150 L95 70 L165 70 L260 150Z" fill="#d6c3a5"/>
+              <path d="M95 70 L130 35 L165 70Z" fill="#f6eddf" stroke="#2a211c" stroke-width="3"/>
+              <rect x="35" y="80" width="35" height="70" fill="#f6eddf" stroke="#2a211c" stroke-width="3"/>
+              <rect x="190" y="80" width="35" height="70" fill="#f6eddf" stroke="#2a211c" stroke-width="3"/>
+              <circle cx="80" cy="72" r="7" fill="#b23a2b"/>
+              <circle cx="180" cy="72" r="7" fill="#b23a2b"/>
+            </svg>
+          </div>
+          <h3>南后街</h3>
+          <p>街区中轴与商业主街，连接三坊七巷，可品尝福州小吃、选购文创。</p>
+        </div>
+        <div class="spot-card">
+          <div class="pic">
+            <svg viewBox="0 0 260 150" aria-label="马鞍墙插画">
+              <rect width="260" height="150" fill="#efe2cc"/>
+              <rect x="35" y="70" width="190" height="80" fill="#f6eddf" stroke="#2a211c" stroke-width="4"/>
+              <path d="M25 72 Q80 28 135 72 T245 72" fill="none" stroke="#b23a2b" stroke-width="12" stroke-linecap="round"/>
+              <rect x="110" y="95" width="40" height="55" fill="#7d2a20"/>
+              <circle cx="80" cy="100" r="8" fill="#b23a2b"/>
+              <circle cx="180" cy="100" r="8" fill="#b23a2b"/>
+            </svg>
+          </div>
+          <h3>马鞍墙</h3>
+          <p>闽派建筑标志性屋顶轮廓，起伏曲线如马鞍，是街区视觉符号。</p>
+        </div>
+        <div class="spot-card">
+          <div class="pic">
+            <svg viewBox="0 0 260 150" aria-label="水榭戏台插画">
+              <rect width="260" height="150" fill="#dfe6d8"/>
+              <rect y="115" width="260" height="35" fill="#b9c7b0"/>
+              <path d="M55 72 L130 30 L205 72Z" fill="#b23a2b"/>
+              <rect x="75" y="72" width="110" height="45" fill="#f6eddf" stroke="#2a211c" stroke-width="3"/>
+              <rect x="90" y="82" width="22" height="35" fill="#7d2a20"/>
+              <rect x="148" y="82" width="22" height="35" fill="#7d2a20"/>
+              <path d="M45 120 Q130 100 215 120" fill="none" stroke="#4f7a4a" stroke-width="6"/>
+            </svg>
+          </div>
+          <h3>水榭戏台</h3>
+          <p>临水而建的戏台空间，体现福州传统公共生活与建筑审美。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第4页：地理位置与周边 -->
+    <section class="page">
+      <div class="kicker">03 / 地理位置与周边</div>
+      <h2>城市中心的慢游坐标</h2>
+      <div class="two-col">
+        <div class="media" style="min-height:240px;">
+          <svg viewBox="0 0 300 240" aria-label="三坊七巷地理位置示意">
+            <rect width="300" height="240" fill="#efe6d6"/>
+            <g stroke="#d3c2a8" stroke-width="14" stroke-linecap="round">
+              <path d="M20 120 H280"/>
+              <path d="M150 20 V220"/>
+              <path d="M50 40 L250 200"/>
+            </g>
+            <g fill="#e2d1b6" stroke="#c9b592">
+              <rect x="60" y="60" width="55" height="35" rx="4"/>
+              <rect x="175" y="65" width="60" height="30" rx="4"/>
+              <rect x="70" y="145" width="50" height="35" rx="4"/>
+              <rect x="180" y="150" width="55" height="35" rx="4"/>
+            </g>
+            <circle cx="150" cy="120" r="9" fill="#b23a2b"/>
+            <text x="150" y="105" text-anchor="middle" font-size="11" fill="#7d2a20">三坊七巷</text>
+            <text x="150" y="150" text-anchor="middle" font-size="10" fill="#4a3d35">南后街</text>
+            <text x="38" y="105" font-size="10" fill="#4a3d35">东街口</text>
+            <text x="204" y="110" font-size="10" fill="#4a3d35">达明美食街</text>
+            <text x="205" y="210" font-size="10" fill="#4a3d35">乌山</text>
+            <text x="50" y="210" font-size="10" fill="#4a3d35">西湖公园</text>
+          </svg>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;color:#7d2a20;font-size:18px;">地理位置</h3>
+          <p class="small">
+            地址：福建省福州市鼓楼区南后街。<br>
+            开放：街区全天开放，部分展馆约9:00—17:00。<br>
+            门票：街区免费，部分场馆单独购票。<br>
+            建议游览：2—3小时，傍晚可联动周边夜游。
+          </p>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="card"><h3>东街口商圈</h3><p>购物、餐饮集中，地铁直达，适合游览前后补给。</p></div>
+        <div class="card"><h3>达明美食街</h3><p>福州风味小吃聚集地，适合夜游与美食体验。</p></div>
+        <div class="card"><h3>西湖公园</h3><p>城市古典园林，可与三坊七巷串联成半日游。</p></div>
+        <div class="card"><h3>乌山 / 于山</h3><p>登高看城，感受福州山水城市格局。</p></div>
+      </div>
+    </section>
+
+    <!-- 第5页：推荐交通与路线 -->
+    <section class="page">
+      <div class="kicker">04 / 推荐交通与路线</div>
+      <h2>轻松抵达，慢慢逛</h2>
+      <div class="transport-grid">
+        <div class="card"><h3 style="margin:0 0 6px;color:#7d2a20;">地铁</h3><p class="small">地铁1号线“东街口站”C口出，步行约5分钟到南后街入口。</p></div>
+        <div class="card"><h3 style="margin:0 0 6px;color:#7d2a20;">公交</h3><p class="small">“三坊七巷”站、“东街口”站下车，步行进入街区。</p></div>
+        <div class="card"><h3 style="margin:0 0 6px;color:#7d2a20;">机场 / 火车站</h3><p class="small">机场大巴或地铁进市区后换乘1号线；福州站可乘地铁至东街口。</p></div>
+        <div class="card"><h3 style="margin:0 0 6px;color:#7d2a20;">自驾</h3><p class="small">周边停车位有限，节假日建议公共交通出行。</p></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 4px;color:#7d2a20;font-size:18px;">推荐游览路线</h3>
+        <ul class="timeline">
+          <li>南后街入口 → 爱心树打卡</li>
+          <li>林觉民·冰心故居 → 感受近代名人故事</li>
+          <li>严复故居 → 了解闽都文化脉络</li>
+          <li>水榭戏台 → 看传统戏台与园林空间</li>
+          <li>马鞍墙与坊巷深处 → 慢拍建筑细节</li>
+          <li>达明美食街 → 福州小吃收尾</li>
+        </ul>
+      </div>
+      <p class="source">
+        资料与素材说明：文字资料参考福州市人民政府门户网站、三坊七巷官方公开介绍及公开旅游资料；
+        页面插画均为原创SVG矢量示意，无外部图片版权风险；字体为系统字体。仅用于课程作业展示。
+      </p>
+      <button class="enter" style="left:42px;bottom:92px;" data-go="0">返回首页 ↺</button>
+    </section>
+
+    <div class="page-no"><span id="cur">01</span> / 05</div>
+
+    <div class="nav">
+      <button class="btn" data-step="-1">← 上一页</button>
+      <div class="dots">
+        <button class="dot active" data-go="0" aria-label="第1页"></button>
+        <button class="dot" data-go="1" aria-label="第2页"></button>
+        <button class="dot" data-go="2" aria-label="第3页"></button>
+        <button class="dot" data-go="3" aria-label="第4页"></button>
+        <button class="dot" data-go="4" aria-label="第5页"></button>
+      </div>
+      <button class="btn" data-step="1">下一页 →</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const cur = document.getElementById('cur');
+  let idx = 0;
+
+  function go(n){
+    idx = (n + pages.length) % pages.length;
+    pages.forEach((p,i)=>p.classList.toggle('active', i === idx));
+    dots.forEach((d,i)=>d.classList.toggle('active', i === idx));
+    cur.textContent = String(idx + 1).padStart(2, '0');
+  }
+
+  document.querySelectorAll('[data-go]').forEach(el=>{
+    el.addEventListener('click', ()=>go(Number(el.dataset.go)));
+  });
+
+  document.querySelectorAll('[data-step]').forEach(el=>{
+    el.addEventListener('click', ()=>go(idx + Number(el.dataset.step)));
+  });
+
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'ArrowRight') go(idx + 1);
+    if(e.key === 'ArrowLeft') go(idx - 1);
+  });
+
+  function fit(){
+    const stage = document.getElementById('stage');
+    const vp = document.getElementById('viewport');
+    const s = Math.min(1, (window.innerWidth - 24) / 640, (window.innerHeight - 24) / 1040);
+    stage.style.transform = `scale(${s})`;
+    vp.style.height = (1040 * s + 40) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>
